@@ -5,6 +5,57 @@
 
 using namespace std;
 
+const string SHIFT_NAMES[] = {
+    "Welcome Desk",
+    "Food Table",
+    "Supply Van",
+    "Kids Workshop",
+    "First Aid Tent",
+    "Registration Desk"
+};
+
+const string SKILLS[] = {
+    "communication",
+    "food service",
+    "driving",
+    "teaching",
+    "first aid",
+    "organizing"
+};
+
+const string TIMES[] = {
+    "morning",
+    "afternoon",
+    "evening"
+};
+
+const int SHIFT_NAME_COUNT = 6;
+const int SKILL_COUNT = 6;
+const int TIME_COUNT = 3;
+
+string chooseOption(string title, const string options[], int count) {
+    int choice;
+
+    cout << "\n" << title << "\n";
+
+    for (int i = 0; i < count; i++) {
+        cout << i + 1 << ". " << options[i] << "\n";
+    }
+
+    while (true) {
+        cout << "Choose a number: ";
+
+        if (cin >> choice && choice >= 1 && choice <= count) {
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            return options[choice - 1];
+        }
+
+        cout << "Please enter a number from 1 to " << count << ".\n";
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    }
+}
+
 class Volunteer {
 public:
     string name;
@@ -45,7 +96,7 @@ void displayAllocations(Shift shifts[], int shiftCount) {
     }
 
     for (int i = 0; i < shiftCount; i++) {
-        cout << shifts[i].name << ": ";
+        cout << shifts[i].name << " (" << shifts[i].time << "): ";
 
         if (shifts[i].assignedVolunteer != nullptr) {
             cout << shifts[i].assignedVolunteer->name << "\n";
@@ -59,7 +110,7 @@ void allocateShifts(
     Volunteer volunteers[], int volunteerCount,
     Shift shifts[], int shiftCount
 ) {
-    // Clear previous results, so allocation can be run again.
+    // Clear earlier allocations so the program can allocate again.
     for (int i = 0; i < shiftCount; i++) {
         shifts[i].assignedVolunteer = nullptr;
     }
@@ -74,7 +125,8 @@ void allocateShifts(
 
             if (skillMatches && timeMatches) {
                 try {
-                    // A volunteer cannot take two shifts with the same time.
+                    // Check whether this volunteer already has
+                    // another shift at the same time.
                     for (int previous = 0; previous < s; previous++) {
                         if (shifts[previous].assignedVolunteer == &volunteers[v] &&
                             shifts[previous].time == shifts[s].time) {
@@ -116,7 +168,14 @@ int main() {
         cout << "4. Display shift allocations\n";
         cout << "5. Exit\n";
         cout << "Choose an option: ";
-        cin >> choice;
+
+        if (!(cin >> choice)) {
+            cout << "Please enter a number from 1 to 5.\n";
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            continue;
+        }
+
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
         if (choice == 1) {
@@ -128,18 +187,13 @@ int main() {
             cout << "\nVolunteer name: ";
             getline(cin, volunteers[volunteerCount].name);
 
-            string time;
-            string skill;
-            string preference;
-
-            cout << "Available time (example: morning): ";
-            getline(cin, time);
-
-            cout << "Skill (example: first aid): ";
-            getline(cin, skill);
-
-            cout << "Preferred shift name: ";
-            getline(cin, preference);
+            string time = chooseOption("Available time:", TIMES, TIME_COUNT);
+            string skill = chooseOption("Volunteer skill:", SKILLS, SKILL_COUNT);
+            string preference = chooseOption(
+                "Preferred shift:",
+                SHIFT_NAMES,
+                SHIFT_NAME_COUNT
+            );
 
             volunteers[volunteerCount]
                 .setAvailability(time)
@@ -155,17 +209,27 @@ int main() {
                 continue;
             }
 
-            cout << "\nShift name: ";
-            getline(cin, shifts[shiftCount].name);
+            shifts[shiftCount].name = chooseOption(
+                "Shift name:",
+                SHIFT_NAMES,
+                SHIFT_NAME_COUNT
+            );
 
-            cout << "Required skill: ";
-            getline(cin, shifts[shiftCount].requiredSkill);
+            shifts[shiftCount].requiredSkill = chooseOption(
+                "Required skill:",
+                SKILLS,
+                SKILL_COUNT
+            );
 
-            cout << "Shift time: ";
-            getline(cin, shifts[shiftCount].time);
+            shifts[shiftCount].time = chooseOption(
+                "Shift time:",
+                TIMES,
+                TIME_COUNT
+            );
 
             shifts[shiftCount].assignedVolunteer = nullptr;
             shiftCount++;
+
             cout << "Shift added.\n";
         }
         else if (choice == 3) {
